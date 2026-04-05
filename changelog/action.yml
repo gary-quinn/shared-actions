@@ -1,0 +1,39 @@
+name: Generate Changelog
+description: >
+  Generates Keep-a-Changelog entries from PRs merged between two git tags.
+  Extracts PR numbers from merge and squash commits, categorizes by
+  conventional commit prefix and PR labels.
+
+inputs:
+  prev_tag:
+    description: >
+      Previous release tag. If empty (first release), uses the repo root commit.
+    required: false
+    default: ""
+  current_tag:
+    description: Current release tag.
+    required: true
+  github_token:
+    description: GitHub token for fetching PR metadata.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  entries:
+    description: Changelog entries in Keep-a-Changelog markdown format.
+    value: ${{ steps.generate.outputs.entries }}
+  entries_file:
+    description: Path to file containing changelog entries.
+    value: ${{ steps.generate.outputs.entries_file }}
+
+runs:
+  using: composite
+  steps:
+    - name: Generate changelog entries
+      id: generate
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github_token }}
+        INPUT_PREV_TAG: ${{ inputs.prev_tag }}
+        INPUT_CURRENT_TAG: ${{ inputs.current_tag }}
+      run: ${{ github.action_path }}/generate-changelog.sh
