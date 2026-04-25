@@ -1,0 +1,22 @@
+name: Forbid Unicode typography
+description: >
+  Fails if forbidden Unicode typography characters (em/en-dash, smart quotes,
+  ellipsis, NBSP) appear in tracked files. CI safety net for the local
+  pre-commit hook in `.githooks/pre-commit`.
+
+inputs:
+  extra_excludes:
+    description: >
+      Additional git pathspecs to exclude, one per line. Defaults already
+      exclude `**/testdata/**` and `**/*.fixture.*`.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Check typography
+      shell: bash
+      env:
+        EXTRA_EXCLUDES: ${{ inputs.extra_excludes }}
+      run: ${{ github.action_path }}/check.sh
