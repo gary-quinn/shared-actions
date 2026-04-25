@@ -10,19 +10,19 @@ set -euo pipefail
 # Falls back to raw commit subjects when no PRs are found.
 #
 # Inputs (environment variables):
-#   INPUT_PREV_TAG     — previous release tag (empty = first release)
-#   INPUT_CURRENT_TAG  — current release tag
-#   GH_TOKEN           — GitHub token for PR metadata
+#   INPUT_PREV_TAG     - previous release tag (empty = first release)
+#   INPUT_CURRENT_TAG  - current release tag
+#   GH_TOKEN           - GitHub token for PR metadata
 #
 # Outputs:
-#   entries      — changelog markdown (via $GITHUB_OUTPUT)
-#   entries_file — path to file with entries (via $GITHUB_OUTPUT)
+#   entries      - changelog markdown (via $GITHUB_OUTPUT)
+#   entries_file - path to file with entries (via $GITHUB_OUTPUT)
 
 PREV_TAG="${INPUT_PREV_TAG:-}"
 TAG="${INPUT_CURRENT_TAG:?INPUT_CURRENT_TAG is required}"
 
 if [ -z "$PREV_TAG" ]; then
-  # First release — use full history from root commit
+  # First release - use full history from root commit
   PREV_TAG=$(git rev-list --max-parents=0 HEAD | head -1)
 fi
 
@@ -62,7 +62,7 @@ PR_NUMBERS=$(
     while IFS= read -r line; do
       # Merge commit format
       echo "$line" | grep -oE 'Merge pull request #[0-9]+' | grep -oE '[0-9]+' || true
-      # Squash commit format — only trailing (#N)
+      # Squash commit format - only trailing (#N)
       echo "$line" | grep -oE '\(#[0-9]+\)$' | grep -oE '[0-9]+' || true
     done
   } | sort -un
